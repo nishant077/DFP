@@ -1,10 +1,95 @@
+import { useContext } from "react";
 import { motion } from "motion/react";
 import AnimatedSection from "../components/AnimatedSection";
 import OrangeTicker from "../components/OrangeTicker";
 import { books } from "../data/publications";
+import { currentIssues } from "../data/currentIssues";
+import { RouterContext } from "../context/router";
 import publicationimgae from '../assets/publicationpage.png';
 
+function IssueCards() {
+    const { navigate } = useContext(RouterContext);
+    return (
+        <div id="journal-issues" className="max-w-[1280px] mt-12 mx-auto px-6">
+            <div className="border-t border-[rgba(35,45,75,0.15)] pt-10">
+                <div className="t-label mb-6">CURRENT ISSUES</div>
+                <div className="grid gap-6" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))" }}>
+                    {currentIssues.map((issue, i) => (
+                        <motion.div
+                            key={issue.id}
+                            initial={{ opacity: 0, y: 24 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true }}
+                            transition={{ duration: 0.45, delay: i * 0.08 }}
+                            whileHover={{ y: -6 }}
+                            onClick={() => navigate(`/publications/issues/${issue.id}`)}
+                            className="cursor-pointer bg-white border border-[rgba(35,45,75,0.1)] transition-colors group overflow-hidden"
+                            data-ocid={`publications.issue.${i + 1}`}
+                        >
+                            {/* Top accent */}
+                            <div className="h-2 bg-(--orange) w-full" />
+                            <div className="p-7">
+                                {/* Meta row */}
+                                <div className="flex items-center gap-3 mb-4">
+                                    <span
+                                        className="bg-(--navy) text-white px-2 py-0.5 text-[10px] font-bold uppercase tracking-[2px]"
+                                        style={{ fontFamily: "'Barlow Condensed', sans-serif" }}
+                                    >
+                                        {issue.issue}
+                                    </span>
+                                    <span
+                                        className="text-(--fog) text-[10px] font-bold uppercase tracking-[2px]"
+                                        style={{ fontFamily: "'Barlow Condensed', sans-serif" }}
+                                    >
+                                        {issue.tag} · {issue.year}
+                                    </span>
+                                </div>
+
+                                {/* Title */}
+                                <h3
+                                    className="font-black text-(--navy) uppercase leading-[1.1] mb-3 group-hover:text-(--orange) transition-colors"
+                                    style={{
+                                        fontFamily: "'Barlow Condensed', sans-serif",
+                                        fontSize: "clamp(18px, 2vw, 24px)",
+                                    }}
+                                >
+                                    {issue.title}
+                                </h3>
+
+                                {/* Author */}
+                                <p
+                                    className="text-(--fog) uppercase tracking-[2px] text-sm font-bold mb-4"
+                                    style={{ fontFamily: "'Barlow Condensed', sans-serif" }}
+                                >
+                                    {issue.author}
+                                </p>
+
+                                {/* Subtitle */}
+                                <p
+                                    className="italic text-(--fog) text-sm leading-[1.7] mb-6 line-clamp-3"
+                                    style={{ fontFamily: "Lora, serif" }}
+                                >
+                                    {issue.subtitle}
+                                </p>
+
+                                {/* CTA */}
+                                <span
+                                    className="text-(--orange) group-hover:text-(--navy) transition-colors font-bold uppercase no-underline tracking-[2px] text-[12px]"
+                                    style={{ fontFamily: "'Barlow Condensed', sans-serif" }}
+                                >
+                                    READ FULL PAPER →
+                                </span>
+                            </div>
+                        </motion.div>
+                    ))}
+                </div>
+            </div>
+        </div>
+    );
+}
+
 export default function Publications() {
+
     return (
         <div>
             {/* Hero */}
@@ -209,23 +294,8 @@ export default function Publications() {
                     </div>
                 </div>
 
-                {/* Issues placeholder */}
-                <div id="journal-issues" className="max-w-[1280px] mt-12 mx-auto px-6">
-                    <div className="border-t border-[rgba(35,45,75,0.15)] pt-10">
-                        <div className="t-label mb-4">CURRENT ISSUES</div>
-                        <div
-                            className="bg-[var(--cream)] p-12 text-center"
-                            data-ocid="publications.empty_state"
-                        >
-                            <p
-                                className="italic text-[var(--fog)] m-0 text-[18px]"
-                                style={{ fontFamily: "Lora, serif" }}
-                            >
-                                Issues will be available here shortly.
-                            </p>
-                        </div>
-                    </div>
-                </div>
+                {/* Current Issues */}
+                <IssueCards />
             </section>
 
             {/* Podcast */}

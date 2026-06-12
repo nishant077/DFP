@@ -13,6 +13,7 @@ const Fellows = lazy(() => import("./pages/Fellows"));
 const ActiveProjects = lazy(() => import("./pages/ActiveProjects"));
 const PastProjects = lazy(() => import("./pages/PastProjects"));
 const Publications = lazy(() => import("./pages/Publications"));
+const IssueDetail = lazy(() => import("./pages/IssueDetail"));
 const Contact = lazy(() => import("./pages/Contact"));
 
 function PageLoader() {
@@ -65,6 +66,10 @@ function renderPage(path) {
     case "/contact":
       return <Contact />;
     default:
+      if (path.startsWith("/publications/issues/")) {
+        const issueId = path.replace("/publications/issues/", "");
+        return <IssueDetail issueId={issueId} />;
+      }
       return <Home />;
   }
 }

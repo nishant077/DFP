@@ -115,7 +115,7 @@ export default function Home() {
                     >
                         <button
                             type="button"
-                            onClick={() => navigate("/research/active-projects")}
+                            onClick={() => navigate("/research/current-projects")}
                             data-ocid="home.primary_button"
                             className="hover:bg-(--navy)/20 hover:border hover:border-white bg-(--orange) "
                             style={{
@@ -228,7 +228,7 @@ export default function Home() {
                                     </button>
                                     <button
                                         type="button"
-                                        onClick={() => navigate("/research/active-projects")}
+                                        onClick={() => navigate("/research/current-projects")}
                                         data-ocid="home.secondary_button"
                                         className="bg-transparent border-2 border-(--navy) text-(--navy) hover:bg-(--orange) hover:text-white hover:border-0"
                                         style={{
@@ -460,7 +460,7 @@ export default function Home() {
                             whileHover={{ filter: "brightness(1.1)" }}
                             transition={{ duration: 0.3 }}
                             className="relative overflow-hidden rounded-sm cursor-pointer md:row-span-2 min-h-100 md:min-h-0"
-                            onClick={() => navigate("/research/active-projects")}
+                            onClick={() => navigate("/research/current-projects")}
                         >
                             <img
                                 src="https://images.unsplash.com/photo-1529107386315-e1a2ed48a620?w=800&q=80"
@@ -559,7 +559,7 @@ export default function Home() {
                             <motion.div
                                 key={card.title}
                                 whileHover={{ x: 4 }}
-                                onClick={() => navigate("/research/active-projects")}
+                                onClick={() => navigate("/research/current-projects")}
                                 style={{
                                     background: "var(--navy-deep)",
                                     borderLeft: "4px solid var(--orange)",
@@ -625,7 +625,7 @@ export default function Home() {
                     <AnimatedSection style={{ textAlign: "center", marginTop: 40 }}>
                         <button
                             type="button"
-                            onClick={() => navigate("/research/active-projects")}
+                            onClick={() => navigate("/research/current-projects")}
                             data-ocid="home.primary_button"
                             className="hover:bg-transparent hover:border-2 hover:border-(--navy) hover:text-(--navy) bg-(--orange) text-white border-0 px-5 py-4"
                             style={{
@@ -662,7 +662,7 @@ export default function Home() {
                         </h2>
                         <button
                             type="button"
-                            onClick={() => navigate("/people/governance")}
+                            onClick={() => navigate("/people/governance&faculty-allies")}
                             data-ocid="home.primary_button"
                             className="text-(--orange) border-2 border-(--orange) hover:border-(--navy) hover:text-(--navy)"
                             style={{

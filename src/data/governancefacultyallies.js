@@ -20,6 +20,8 @@ import sakdiyah from '../assets/governanceImages/sakdiyah.png';
 import TessaFarmer from '../assets/governanceImages/TessaFarmer.png';
 import Yevgeniya from '../assets/governanceImages/Yevgeniya.png';
 import Omid from '../assets/governanceImages/Omid.jpeg';
+import Maren from '../assets/governanceImages/MarenRice.png';
+import GaneevKaur from '../assets/governanceImages/GaneevKaur.png';
 
 import Colvin from '../assets/governanceImages/Colvin.webp';
 import Koslovska from '../assets/governanceImages/Koslovska.webp';
@@ -28,6 +30,7 @@ import MuSochu from '../assets/governanceImages/MuSochu.jpg';
 import Phoeba from '../assets/governanceImages/Phoebe.jpg';
 import Quissell from '../assets/governanceImages/Quissell.webp'
 import NishDai from '../assets/governanceImages/NishDai.png';
+import Ahmed from '../assets/governanceImages/Ahmed.jpg';
 
 
 
@@ -37,6 +40,19 @@ import NishDai from '../assets/governanceImages/NishDai.png';
 
 
 export const facultyAllies = [
+
+    {
+        id: "ahmed-abdelhakim-hachelaf",
+        name: "Ahmed Abdelhakim Hachelaf",
+        image: Ahmed,
+        initials: "AAH",
+        category: "faculty",
+        role: "Faculty",
+        affiliation: "University of Virginia",
+        bio: "Ahmed Abdelhakim Hachelaf, PhD, is an education, peacebuilding, and civic engagement practitioner working across democratic education, youth voice, social justice, and community-based knowledge production. He is Institute Director at Generations for Peace, where he leads research, curriculum development, partnerships, and thought leadership. Ahmed co-founded the Twiza Project and has contributed to publications including Revolution by Love and Equality and Justice. Ahmed is a Leaders for Democracy Fellow, former Algerian delegate to the United Nations Alliance of Civilizations, and Caux Scholar."
+
+
+    },
     {
         id: "roberto-armengol",
         name: "Roberto Armengol",
@@ -120,7 +136,7 @@ export const facultyAllies = [
     {
         id: "lyudmyla-kozlovska",
         name: "Lyudmyla Kozlovska",
-        image:  Koslovska,
+        image: Koslovska,
         initials: "LK",
         category: "advocate",
         role: "Advocate",
@@ -297,7 +313,7 @@ export const facultyAllies = [
         affiliation: "University of Virginia",
         bio: `Omid Tofighian is an award-winning educator, researcher and community advocate, combining philosophy with interests in citizen media, translation, popular culture, borders, displacement and discrimination. He is known for his collective and creative transnational work with refugees targeted by the border-industrial complex (including Persian-English translation and co-authoring) – particularly in the context of what he calls Australia’s carceral-border archipelago. His activism has been recognised internationally for its critical, creative, innovative, and collaborative nature. Important examples of his scholarship include translator and collaborator in Behrouz Boochani’s multi-award-winning book No Friend but the Mountains: Writing from Manus Prison (2018); co-translator/co-editor of Freedom, Only Freedom: The Prison Writings of Behrouz Boochani (2023) co-editor of Writing Through Fences: Archipelago of Letters (2021) and author of Creating New Languages of Resistance: Translation, Public Philosophy and Border Violence (2025).`,
     },
-     {
+    {
         id: "nishchhal-kharal",
         name: "Nishchhal Kharal",
         image: NishDai,
@@ -306,6 +322,27 @@ export const facultyAllies = [
         role: "Faculty",
         affiliation: "University of Virginia",
         bio: `Nishchhal Kharal (Nish) is an artivist and social entrepreneur from Nepal and the co-founder and CEO of Freedom Studio, a civil media organization that collaborates with social movements to provide strategic, creative, and technical support in building collective power. His work sits at the intersection of creative communication, locally-led peacebuilding, and civil society development, with a particular focus on harnessing new media and art as tools for healing oppression and advancing democratic participation. Nish is pursuing a Master in International Development Policy at Duke University's Sanford School of Public Policy, where he is engaged in reimagining development frameworks that shift power to grassroots communities. He has engaged with the Democratic Futures Project through the DFP Forum, the ENWR Course Project, and the IHGC Forum, contributing perspectives from the Global South on how art, civil media, and community-rooted practice can reinvigorate democratic life.`,
+    },
+    {
+        id: "maren-rice",
+        name: "Maren Rice",
+        image: Maren,
+        initials: "MR",
+        role: "Faculty Affiliate",
+        affiliation: "University of Virginia",
+        category: "governance",
+        bio: `Maren Rice is a fourth-year undergraduate student at the University of Virginia, where she double-majors in Government and English and minors in General Business. Originally from Alexandria, Virginia, just outside Washington, D.C., she has long been engaged in the civic and political life of the region, shaping her academic interests in democratic governance, public policy, and human rights. Her research focuses on democratic accountability and institutional integrity, with current work examining democratic backsliding in Hungary. She also serves as a research assistant in the Frank Batten School, where she studies congressional financial disclosures and federal procurement. Maren has internship experience at the intersection of policy, government, and business, including roles at the U.S. Chamber of Commerce in political affairs and issue advocacy and the U.S. House Committee on Small Business. She also serves as Marketing Chair for Pancakes for Parkinson’s at UVA. She intends to attend law school and pursue a career focused on policy and democratic institutions, with an emphasis on strengthening governance and advancing human rights through public service and advocacy.`,
+    },
+
+    {
+        id: "ganeev-kaur",
+        name: "Ganeev Kaur",
+        image: GaneevKaur,
+        initials: "GK",
+        role: "Faculty Affiliate",
+        affiliation: "University of Virginia",
+        category: "governance",
+        bio: `Ganeev Kaur is a fourth-year undergraduate student at the University of Virginia, where she double-majors in Government and Cognitive Science. Daughter of Punjabi immigrants, and a first generation college student, she has a passion for understanding social, political, and civil engagement. Originally from Maryland, her academic and professional interests center on democratic institutions and political philosophy. At UVA, she serves as President of the Sikh Student Association, Director within the University Programs Council, and a member of the pre-law fraternity Phi Alpha Delta. Ganeev previously interned for U.S. Senator Ben Cardin, where she worked on issues related to economic policy and small business affairs. She also studied abroad in Geneva, Switzerland, focusing on comparative democracy in Europe, the United States, and Asia. Her research interests extend internationally, including a three-month research project examining democracy and the agrarian crisis in India, which was selected for publication at the conclusion of the program. Through her academic work and leadership experiences, she is particularly interested in questions of democratic participation, political identity, and institutional accountability.`,
     },
 ];
 
@@ -333,5 +370,7 @@ export const governance = [
         category: "governance",
         bio: `Srdja Popovic is Co-Founder of the Democratic Futures Project and a globally recognized expert in nonviolent resistance and democratic organizing. He co-founded <a href="https://canvasopedia.org/" target="_blank" rel="noreferrer" style="color: var(--orange); text-decoration: underline; font-weight: 500;">CANVAS</a> (Centre for Applied Nonviolent Action and Strategies), which has trained activists from over 50 countries. A veteran of the Serbian Otpor! movement that helped topple Slobodan Milosevic, Popovic has advised democratic movements worldwide. He is the author of <a href="https://canvasopedia.org/" target="_blank" rel="noreferrer" style="color: var(--orange); text-decoration: underline; font-weight: 500;">Blueprint for Revolution</a>, a practical guide to nonviolent activism. As a Visiting Researcher at UVA, he bridges academic research with frontline democratic practice.`,
     },
+
+
 ];
 

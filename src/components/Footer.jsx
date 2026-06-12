@@ -10,8 +10,8 @@ export default function Footer() {
 
     const links = [
         { label: "About", path: "/about" },
-        { label: "People", path: "/people/governance" },
-        { label: "Research", path: "/research/active-projects" },
+        { label: "People", path: "/people/governance&faculty-allies" },
+        { label: "Research", path: "/research/current-projects" },
         { label: "Publications", path: "/publications" },
         { label: "Contact", path: "/contact" },
     ];
