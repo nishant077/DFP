@@ -6,6 +6,7 @@ import KatelynBremer from '../assets/fellowsImages/Katelyn Bremer.png'
 import EstefaniaCarvajal from '../assets/fellowsImages/Estefania Carvajal.png'
 import HenryFuentes from '../assets/fellowsImages/Henry Fuentes.png'
 import YingLeiPham from '../assets/fellowsImages/Ying.png'
+import AvaGhods from '../assets/fellowsImages/AvaGhods.jpeg'
 
 
 
@@ -78,6 +79,15 @@ export const currentFellows = [
         bio: "Corinne Sweeney is a 4th year undergraduate student at the University of Virginia, studying Global Development, Politics, and Media through the Echols Interdisciplinary Major Program. She is also pursuing a Social Entrepreneurship minor through the Frank Batten School of Leadership and Public Policy. Her current research focuses on the local environmental justice outcomes surrounding data center development. As a Democratic Futures Fellow, Sweeney is a manager for the Advocate Ally Project. Previously, she assisted in research for the “End Arbitrary Detention” Campaign led by Felix Maradiaga. Sweeney is also a member of UVA’s Business Ethics Society, as well as a student analyst for Profit with Purpose, a pro-bono consulting group working with Charlottesville small businesses to maximize their social impact.",
         links: [],
     },
+    {
+        id: "ava-ghods",
+        name: "Ava Ghods",
+        image: AvaGhods,
+        initials: "AG",
+        bio: "Ava Ghods is an undergraduate student at the University of Virginia pursuing a double major in Political & Social Thought and Music. She has experience in public service and legal environments, having interned in multiple congressional offices where she assisted with constituent services, legislative research, and policy-related work. She has also worked at an immigration law firm, gaining exposure to casework, client communication, and the legal processes surrounding immigration and asylum. Ava is also currently collaborating with the Open Dialogue Foundation on research concerning financial repression, debanking, and the ways donors, advocates, and civil society organizations can be targeted through banking, compliance, and data-driven systems. This research is especially concerned supporting policy change that better protects civic space, donor privacy, nonprofit independence, and access to financial services for those engaged in human rights, democracy, and social justice work.",
+        links: [],
+    }
+
 ];
 
 
