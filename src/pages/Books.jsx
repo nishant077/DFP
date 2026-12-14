@@ -11,9 +11,9 @@ export function BookCover({ className = "", year = "2025", small = false }) {
             <text x="56" y="50" fontSize="8.5" fontWeight="700" letterSpacing="3" fill="#ff5f00">
                 DEMOCRATIC FUTURES PROJECT
             </text>
-            <text x="54" y="132" fontSize="27" fontWeight="900" fill={navy ? "#232d4b" : "#fff"}>TRANSFORMATIONS</text>
+            <text x="54" y="132" fontSize="27" fontWeight="900" fill={navy ? "#232d4b" : "#fff"}>TRANSFORMATION</text>
             <text x="54" y="164" fontSize="27" fontWeight="900" fill={navy ? "#232d4b" : "#fff"}>JOURNAL</text>
-            <text x="54" y="296" fontSize="46" fontWeight="900" fill="none" stroke={navy ? "#232d4b" : "#ff5f00"} strokeWidth="1.4">{year}</text>
+            {/* <text x="54" y="296" fontSize="46" fontWeight="900" fill="none" stroke={navy ? "#232d4b" : "#ff5f00"} strokeWidth="1.4">{year}</text> */}
         </g>
     );
 
