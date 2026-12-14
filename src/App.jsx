@@ -4,6 +4,7 @@ import Footer from "./components/Footer";
 import Navbar from "./components/Navbar";
 import Preloader from "./components/Preloader";
 import { RouterContext } from "./context/router";
+import TransformationsJournal from "./pages/TransformationsJournal";
 
 const Home = lazy(() => import("./pages/Home"));
 const About = lazy(() => import("./pages/About"));
@@ -63,11 +64,13 @@ function renderPage(path) {
       return <PastProjects />;
     case "/publications":
       return <Publications />;
+    case "/transformations":  
+      return <TransformationsJournal/>
     case "/contact":
       return <Contact />;
     default:
-      if (path.startsWith("/publications/issues/")) {
-        const issueId = path.replace("/publications/issues/", "");
+      if (path.startsWith("/transformations/issues/")) {
+        const issueId = path.replace("/transformations/issues/", "");
         return <IssueDetail issueId={issueId} />;
       }
       return <Home />;

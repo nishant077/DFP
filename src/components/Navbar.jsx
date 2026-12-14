@@ -22,6 +22,7 @@ const navLinks = [
         ],
     },
     { label: "PUBLICATIONS", path: "/publications" },
+    { label: "TRANSFORMATIONS", path: "/transformations" },
     { label: "CONTACT", path: "/contact" },
 ];
 

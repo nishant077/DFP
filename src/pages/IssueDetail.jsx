@@ -1,222 +1,266 @@
-import { useContext } from "react";
-import { motion } from "motion/react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { currentIssues } from "../data/currentIssues";
 import { RouterContext } from "../context/router";
+import { BookCover, BookStack, BookmarkIcon } from "../pages/Books";
+import { useSaved } from "../hooks/useSaved";
+import { inline, splitSpeaker } from "../utils/inline";
+import { citation, contentsPath, issuePath, pieceType, readingMinutes } from "../utils/issues";
+
+const cond = "font-[family-name:Barlow_Condensed,sans-serif]";
+const wrap = "mx-auto w-full max-w-[1120px] px-6";
+const grid = `${wrap} grid gap-x-10 min-[960px]:grid-cols-[200px_minmax(0,720px)]`;
+const secTitle = `${cond} mb-[18px] mt-16 text-[24px] font-black uppercase tracking-[2px] text-(--navy)`;
+const pnLink = "group block py-11 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-(--orange) print:hidden";
+const tool = `${cond} inline-flex cursor-pointer items-center gap-1.5 border border-[rgba(35,45,75,.25)] bg-white px-3 py-2 text-[12px] font-bold uppercase leading-none tracking-[1.5px] text-(--navy) transition-colors hover:border-(--orange) hover:text-(--orange) disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-[rgba(35,45,75,.25)] disabled:hover:text-(--navy) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--orange)`;
+const SIZES = [16, 18, 20, 22];
 
 export default function IssueDetail({ issueId }) {
     const { navigate } = useContext(RouterContext);
-    const issue = currentIssues.find((i) => i.id === issueId);
+    const index = currentIssues.findIndex((i) => i.id === issueId);
+    const issue = currentIssues[index];
+    const [saved, toggleSaved] = useSaved();
+    const [sizeIdx, setSizeIdx] = useState(1);
+    const [copied, setCopied] = useState(false);
+    const [active, setActive] = useState(0);
+    const crack = useRef(null);
+
+    // growing crack in the left margin
+    useEffect(() => {
+        const f = () => {
+            const d = document.documentElement;
+            const max = d.scrollHeight - window.innerHeight;
+            if (crack.current) crack.current.style.transform = `scaleY(${max > 0 ? window.scrollY / max : 0})`;
+        };
+        f();
+        window.addEventListener("scroll", f, { passive: true });
+        return () => window.removeEventListener("scroll", f);
+    }, [issueId]);
+
+    // highlight the section being read
+    useEffect(() => {
+        if (!issue) return;
+        const nodes = issue.sections.map((_, i) => document.getElementById(`sec-${i}`)).filter(Boolean);
+        const io = new IntersectionObserver(
+            (es) => es.forEach((e) => e.isIntersecting && setActive(Number(e.target.id.slice(4)))),
+            { rootMargin: "-20% 0px -70% 0px" }
+        );
+        nodes.forEach((n) => io.observe(n));
+        return () => io.disconnect();
+    }, [issue]);
+
+    useEffect(() => {
+        setActive(0);
+        setCopied(false);
+    }, [issueId]);
+
+    const go = (e, path) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+        e.preventDefault();
+        navigate(path);
+        window.scrollTo({ top: 0 });
+    };
+    const onClick = (e) => {
+        const b = e.target.closest?.(".fnref");
+        if (b) document.getElementById(`fn-${b.dataset.fn}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+    };
+    const jump = (id) => (e) => {
+        e.preventDefault();
+        document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+    const copyCitation = async () => {
+        const text = citation(issue);
+        try {
+            await navigator.clipboard.writeText(text);
+        } catch {
+            const t = document.createElement("textarea");
+            t.value = text;
+            document.body.appendChild(t);
+            t.select();
+            document.execCommand("copy");
+            t.remove();
+        }
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+    };
 
     if (!issue) {
         return (
-            <div className="min-h-[60vh] flex flex-col items-center justify-center">
-                <p
-                    className="text-[var(--fog)] text-[20px]"
-                    style={{ fontFamily: "Lora, serif" }}
-                >
-                    Issue not found.
-                </p>
-                <button
-                    onClick={() => navigate("/publications")}
-                    className="mt-6 text-(--orange) font-bold uppercase tracking-[2px] text-[13px] cursor-pointer border-none bg-transparent"
-                    style={{ fontFamily: "'Barlow Condensed', sans-serif" }}
-                >
-                    ← BACK TO PUBLICATIONS
-                </button>
+            <div className={`${wrap} py-16`}>
+                <p className="text-[18px] italic text-(--fog)">Piece not found.</p>
+                <a href={contentsPath} onClick={(e) => go(e, contentsPath)} className="text-(--orange) underline">
+                    Back to Inside This Issue
+                </a>
             </div>
         );
     }
 
+    const prev = currentIssues[index - 1];
+    const next = currentIssues[index + 1];
+    const n = issue.id === "introduction" ? "0" : issue.label;
+    const mins = readingMinutes(issue);
+    const isSaved = saved.includes(issue.id);
+    const headings = issue.sections.map((s, i) => ({ s, i })).filter(({ s }) => s.heading && s.level !== 3);
+    const bodySize = SIZES[sizeIdx];
+
     return (
-        <div>
-            {/* Hero */}
-            <section className="relative bg-[var(--navy)] text-white pt-16 pb-20 px-6 overflow-hidden">
-                {/* Decorative noise */}
-                <div className="noise-overlay absolute inset-0" />
+        <div className="bg-white" onClick={onClick}>
+            <div aria-hidden="true" className="fixed bottom-0 left-0 top-0 z-40 w-1 bg-[rgba(255,95,0,.18)] print:hidden">
+                <i ref={crack} className="block h-full origin-top bg-(--orange)" style={{ transform: "scaleY(0)" }} />
+            </div>
 
-                {/* Accent bar */}
-                <div className="absolute left-0 top-0 h-full w-1" />
+            <div className="flex justify-between gap-4 bg-(--navy) py-4 pl-7 pr-6 print:hidden">
+                <a href={contentsPath} onClick={(e) => go(e, contentsPath)} className={`${cond} text-[12px] font-bold uppercase leading-none tracking-[2px] text-white no-underline hover:text-(--orange)`}>
+                    ← Inside This Issue
+                </a>
+                <span className={`${cond} text-[12px] font-bold uppercase leading-none tracking-[2px] text-white/60`}>Transformations Journal · 2025</span>
+            </div>
 
-                <div className="relative z-10 max-w-[1000px] mx-auto px-6">
-                    {/* Back link */}
-                    <motion.button
-                        initial={{ opacity: 0, x: -12 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ duration: 0.4 }}
-                        onClick={() => navigate("/publications")}
-                        className="flex items-center gap-2 text-(--orange) font-bold uppercase tracking-[2px] text-[12px] cursor-pointer border-none bg-transparent mb-8 hover:opacity-70 transition-opacity"
-                        style={{ fontFamily: "'Barlow Condensed', sans-serif" }}
-                    >
-                        ← TRANSFORMATIONS JOURNAL
-                    </motion.button>
-
-                    {/* Meta */}
-                    <motion.div
-                        initial={{ opacity: 0, y: 16 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.5, delay: 0.1 }}
-                        className="flex flex-wrap items-center gap-3 mb-6"
-                    >
-                        <span
-                            className="bg-(--orange) text-white px-3 py-1 font-bold uppercase tracking-[2px] text-[11px]"
-                            style={{ fontFamily: "'Barlow Condensed', sans-serif" }}
-                        >
-                            {issue.issue}
-                        </span>
-                        <span
-                            className="text-[rgba(255,255,255,0.5)] uppercase tracking-[2px] text-[11px]"
-                            style={{ fontFamily: "'Barlow Condensed', sans-serif" }}
-                        >
-                            {issue.tag}
-                        </span>
-                        <span
-                            className="text-[rgba(255,255,255,0.5)] uppercase tracking-[2px] text-[11px]"
-                            style={{ fontFamily: "'Barlow Condensed', sans-serif" }}
-                        >
-                            {issue.year}
-                        </span>
-                    </motion.div>
-
-                    {/* Title */}
-                    <motion.h1
-                        initial={{ opacity: 0, y: 24 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.6, delay: 0.15 }}
-                        className="font-black text-white uppercase leading-[0.95] mb-5"
-                        style={{
-                            fontFamily: "'Barlow Condensed', sans-serif",
-                            fontSize: "clamp(32px, 5.5vw, 72px)",
-                        }}
-                    >
-                        {issue.title}
-                    </motion.h1>
-
-                    {/* Author */}
-                    <motion.p
-                        initial={{ opacity: 0, y: 16 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.5, delay: 0.22 }}
-                        className="font-bold uppercase tracking-[3px] text-[12px] mb-6"
-                        style={{
-                            fontFamily: "'Barlow Condensed', sans-serif",
-                            color: "rgba(255,255,255,0.55)",
-                        }}
-                    >
-                        BY {issue.author}
-                    </motion.p>
-
-                    {/* Subtitle / abstract */}
-                    <motion.p
-                        initial={{ opacity: 0, y: 16 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.5, delay: 0.28 }}
-                        className="italic leading-[1.75] max-w-[640px] text-[18px]"
-                        style={{
-                            fontFamily: "Lora, serif",
-                            color: "rgba(255,255,255,0.82)",
-                        }}
-                    >
-                        {issue.subtitle}
-                    </motion.p>
+            <header className="bg-(--cream) pb-[88px] pt-12 [clip-path:polygon(0_0,100%_0,100%_calc(100%_-_40px),0_100%)] print:bg-white print:pb-6 print:[clip-path:none]">
+                <div className={grid}>
+                    <span aria-hidden="true" className={`${cond} text-[clamp(96px,16vw,190px)] font-black leading-[.8] text-transparent [-webkit-text-stroke:2px_var(--orange)]`}>
+                        {n}
+                    </span>
+                    <div>
+                        <p className={`${cond} mb-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] font-bold uppercase leading-none tracking-[2px]`}>
+                            <span className="bg-(--navy) px-2 py-1 text-white">{pieceType[issue.id]}</span>
+                            {issue.tag && issue.tag !== pieceType[issue.id] && <span className="text-(--orange)">{issue.tag}</span>}
+                            {mins > 0 && <span className="text-(--fog)">{mins} min read</span>}
+                        </p>
+                        <h1 className={`${cond} mb-[22px] mt-0 text-[clamp(34px,5.4vw,66px)] font-black uppercase leading-[.97] text-(--navy)`}>{issue.title}</h1>
+                        {issue.author && (
+                            <p className={`${cond} m-0 text-[15px] font-bold uppercase leading-[1.4] tracking-[2.5px] text-(--navy)`}>
+                                {issue.role ? <span className="text-(--fog)">{issue.role}: </span> : "By "}
+                                {issue.author}
+                            </p>
+                        )}
+                        {issue.subtitle && (
+                            <p className="mt-9 border-l-4 border-(--orange) pl-[22px] text-[clamp(18px,2vw,22px)] italic leading-[1.6] text-(--navy)">{issue.subtitle}</p>
+                        )}
+                    </div>
                 </div>
-            </section>
+            </header>
 
-            {/* Article body */}
-            <section className="bg-white py-16 md:py-24">
-                <div className="max-w-[900px] mx-auto px-6">
-                    {issue.sections.map((section, idx) => (
-                        <motion.div
-                            key={idx}
-                            initial={{ opacity: 0, y: 28 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true, margin: "-60px" }}
-                            transition={{ duration: 0.55, delay: idx * 0.05 }}
-                            className="mb-12"
-                        >
-                            {section.heading && (
-                                <h2
-                                    className="font-black text-[var(--navy)] uppercase mb-5"
-                                    style={{
-                                        fontFamily: "'Barlow Condensed', sans-serif",
-                                        fontSize: "clamp(20px, 2.8vw, 30px)",
-                                        borderLeft: "4px solid var(--orange)",
-                                        paddingLeft: "16px",
-                                    }}
-                                >
-                                    {section.heading}
-                                </h2>
-                            )}
-                            {section.body.split("\n\n").map((para, pIdx) => (
-                                <p
-                                    key={pIdx}
-                                    className="leading-[1.85] text-[var(--ink)] text-[16.5px] mb-5"
-                                    style={{ fontFamily: "Lora, serif" }}
-                                >
-                                    {para.trim()}
-                                </p>
+            <div className={grid}>
+                {/* side rail: section list + small book cover */}
+                <aside className="hidden min-[960px]:block print:hidden">
+                    <div className="sticky top-24">
+                        {headings.length > 0 && (
+                            <nav aria-label="In this piece" className="border-l border-[rgba(35,45,75,.2)] pl-4">
+                                <p className={`${cond} mb-3 mt-0 text-[12px] font-bold uppercase leading-none tracking-[2px] text-(--fog)`}>In this piece</p>
+                                <ul className="m-0 list-none space-y-2.5 p-0">
+                                    {headings.map(({ s, i }) => (
+                                        <li key={i}>
+                                            <a
+                                                href={`#sec-${i}`}
+                                                onClick={jump(`sec-${i}`)}
+                                                className={`block text-[14px] leading-[1.35] no-underline transition-colors hover:text-(--orange) ${
+                                                    active === i ? "font-bold text-(--orange)" : "text-(--navy)"
+                                                }`}
+                                            >
+                                                {s.heading}
+                                            </a>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </nav>
+                        )}
+                        <a href={contentsPath} onClick={(e) => go(e, contentsPath)} aria-label="Back to the issue" className="mt-8 block w-28">
+                            <BookCover small />
+                        </a>
+                    </div>
+                </aside>
+
+                <div>
+                    {/* reading tools */}
+                  
+
+                    {issue.sections.length === 0 ? (
+                        <div className="py-14 text-center">
+                            <BookStack className="mx-auto mb-6 w-64 opacity-90" />
+                            <p className="m-0 text-[18px] italic text-(--fog)">This piece has no content yet.</p>
+                        </div>
+                    ) : (
+                        <article className="pb-2 pt-10">
+                            {issue.sections.map((s, i) => (
+                                <section key={i} id={`sec-${i}`} className="scroll-mt-36">
+                                    {s.heading &&
+                                        (s.level === 3 ? (
+                                            <h3 className={`${cond} mb-3.5 mt-9 text-[22px] font-bold uppercase tracking-[1px] text-(--navy)`}>{s.heading}</h3>
+                                        ) : (
+                                            <h2 className={`${cond} mb-5 mt-14 text-[clamp(26px,3vw,36px)] font-black uppercase leading-[1.05] text-(--navy) before:mb-4 before:block before:h-1 before:w-14 before:bg-(--orange) before:content-['']`}>
+                                                {s.heading}
+                                            </h2>
+                                        ))}
+                                    {s.body.map((p, k) => {
+                                        const { speaker, rest } = splitSpeaker(p);
+                                        return (
+                                            <p key={k} className="mb-[1.2em] mt-0 leading-[1.85]" style={{ fontSize: bodySize }}>
+                                                {speaker && (
+                                                    <span className={`${cond} mr-2.5 text-[14px] font-bold uppercase leading-none tracking-[1.5px] text-(--orange)`}>{speaker}</span>
+                                                )}
+                                                <span dangerouslySetInnerHTML={{ __html: inline(rest) }} />
+                                            </p>
+                                        );
+                                    })}
+                                </section>
                             ))}
-                        </motion.div>
-                    ))}
+                        </article>
+                    )}
 
-                    {/* Divider */}
-                    <div className="border-t-2 border-[var(--orange)] my-14" />
-
-                    {/* Bibliography */}
-                    {issue.bibliography && issue.bibliography.length > 0 && (
-                        <div>
-                            <h3
-                                className="font-black uppercase text-[var(--navy)] mb-6 tracking-[2px] text-[16px]"
-                                style={{ fontFamily: "'Barlow Condensed', sans-serif" }}
-                            >
-                                BIBLIOGRAPHY
-                            </h3>
-                            <ol className="list-none m-0 p-0 space-y-3">
-                                {issue.bibliography.map((ref) => (
-                                    <li
-                                        key={ref.num}
-                                        className="flex gap-3 text-[13.5px] leading-[1.65]"
-                                        style={{
-                                            fontFamily: "Lora, serif",
-                                            color: "var(--fog)",
-                                        }}
-                                    >
-                                        <span
-                                            className="font-bold text-[var(--orange)] shrink-0 text-[12px] mt-[2px]"
-                                            style={{ fontFamily: "'Barlow Condensed', sans-serif" }}
-                                        >
-                                            {ref.num}.
-                                        </span>
-                                        <span>
-                                            {ref.text}{" "}
-                                            {ref.url && (
-                                                <a
-                                                    href={ref.url}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    className="text-(--orange) underline break-all"
-                                                >
-                                                    {ref.url}
-                                                </a>
-                                            )}
-                                        </span>
+                    {issue.footnotes.length > 0 && (
+                        <section>
+                            <h2 className={secTitle}>Notes</h2>
+                            <ol className="m-0 list-decimal pl-7 text-[14px] leading-[1.7] text-(--fog)">
+                                {issue.footnotes.map((f) => (
+                                    <li key={f.n} id={`fn-${f.n}`} value={f.n} className="mb-2 scroll-mt-36">
+                                        <span dangerouslySetInnerHTML={{ __html: inline(f.text) }} />
                                     </li>
                                 ))}
                             </ol>
-                        </div>
+                        </section>
                     )}
 
-                    {/* Back button */}
-                    <div className="mt-14">
-                        <button
-                            onClick={() => navigate("/publications")}
-                            className="bg-(--navy) hover:bg-(--orange) transition-colors text-white px-7 py-3 font-bold uppercase cursor-pointer rounded-sm tracking-[2px] text-[14px] border-none"
-                            style={{ fontFamily: "'Barlow Condensed', sans-serif" }}
-                        >
-                            ← BACK TO PUBLICATIONS
-                        </button>
-                    </div>
+                    {issue.bibliography.length > 0 && (
+                        <section>
+                            <h2 className={secTitle}>Bibliography</h2>
+                            <ol className={`m-0 text-[14px] leading-[1.7] text-(--fog) ${issue.bibNumbered ? "list-decimal pl-7" : "list-none p-0"}`}>
+                                {issue.bibliography.map((b, i) => (
+                                    <li key={i} className="mb-2.5" dangerouslySetInnerHTML={{ __html: inline(b) }} />
+                                ))}
+                            </ol>
+                        </section>
+                    )}
+
+                    {!issue.empty && (
+                        <section className="mt-16 border-l-4 border-(--orange) bg-(--cream) p-6 md:p-8">
+                            <h2 className={`${cond} m-0 mb-3 text-[20px] font-black uppercase tracking-[2px] text-(--navy)`}>How to cite</h2>
+                            <p className="m-0 text-[15px] leading-[1.75]">{citation(issue)}</p>
+                            <button type="button" onClick={copyCitation} className={`${tool} mt-4 print:hidden`}>
+                                {copied ? "Copied ✓" : "Copy citation"}
+                            </button>
+                        </section>
+                    )}
                 </div>
-            </section>
+            </div>
+
+            <nav aria-label="More in this issue" className="mt-[72px] grid md:grid-cols-2 print:hidden">
+                <a
+                    href={prev ? issuePath(prev.id) : contentsPath}
+                    onClick={(e) => go(e, prev ? issuePath(prev.id) : contentsPath)}
+                    className={`${pnLink} bg-(--cream) pl-[max(24px,calc((100vw_-_1120px)/2_+_24px))] pr-6 text-(--navy) no-underline md:pr-8`}
+                >
+                    <small className={`${cond} mb-2.5 block text-[12px] font-bold uppercase leading-none tracking-[2px] text-(--orange)`}>{prev ? "Previous" : "Start"}</small>
+                    <span className="block text-[19px] leading-[1.4] decoration-(--orange) decoration-2 underline-offset-4 group-hover:underline">{prev ? prev.title : "Inside This Issue"}</span>
+                </a>
+                <a
+                    href={next ? issuePath(next.id) : contentsPath}
+                    onClick={(e) => go(e, next ? issuePath(next.id) : contentsPath)}
+                    className={`${pnLink} bg-(--navy) pl-6 pr-[max(24px,calc((100vw_-_1120px)/2_+_24px))] text-white no-underline md:pl-8 md:text-right`}
+                >
+                    <small className={`${cond} mb-2.5 block text-[12px] font-bold uppercase leading-none tracking-[2px] text-(--orange)`}>{next ? "Next" : "End"}</small>
+                    <span className="block text-[19px] leading-[1.4] decoration-(--orange) decoration-2 underline-offset-4 group-hover:underline">{next ? next.title : "Back to Inside This Issue"}</span>
+                </a>
+            </nav>
         </div>
     );
 }

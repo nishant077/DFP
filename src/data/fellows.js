@@ -7,6 +7,8 @@ import EstefaniaCarvajal from '../assets/fellowsImages/Estefania Carvajal.png'
 import HenryFuentes from '../assets/fellowsImages/Henry Fuentes.png'
 import YingLeiPham from '../assets/fellowsImages/Ying.png'
 import AvaGhods from '../assets/fellowsImages/AvaGhods.jpeg'
+import Maren from '../assets/governanceImages/MarenRice.png';
+import GaneevKaur from '../assets/governanceImages/GaneevKaur.png';
 
 
 
@@ -86,7 +88,25 @@ export const currentFellows = [
         initials: "AG",
         bio: "Ava Ghods is an undergraduate student at the University of Virginia pursuing a double major in Political & Social Thought and Music. She has experience in public service and legal environments, having interned in multiple congressional offices where she assisted with constituent services, legislative research, and policy-related work. She has also worked at an immigration law firm, gaining exposure to casework, client communication, and the legal processes surrounding immigration and asylum. Ava is also currently collaborating with the Open Dialogue Foundation on research concerning financial repression, debanking, and the ways donors, advocates, and civil society organizations can be targeted through banking, compliance, and data-driven systems. This research is especially concerned supporting policy change that better protects civic space, donor privacy, nonprofit independence, and access to financial services for those engaged in human rights, democracy, and social justice work.",
         links: [],
-    }
+    },
+    
+     {
+            id: "maren-rice",
+            name: "Maren Rice",
+            image: Maren,
+            initials: "MR",
+            bio: `Maren Rice is a fourth-year undergraduate student at the University of Virginia, where she double-majors in Government and English and minors in General Business. Originally from Alexandria, Virginia, just outside Washington, D.C., she has long been engaged in the civic and political life of the region, shaping her academic interests in democratic governance, public policy, and human rights. Her research focuses on democratic accountability and institutional integrity, with current work examining democratic backsliding in Hungary. She also serves as a research assistant in the Frank Batten School, where she studies congressional financial disclosures and federal procurement. Maren has internship experience at the intersection of policy, government, and business, including roles at the U.S. Chamber of Commerce in political affairs and issue advocacy and the U.S. House Committee on Small Business. She also serves as Marketing Chair for Pancakes for Parkinson’s at UVA. She intends to attend law school and pursue a career focused on policy and democratic institutions, with an emphasis on strengthening governance and advancing human rights through public service and advocacy.`,
+             links: [],
+        },
+    
+        {
+            id: "ganeev-kaur",
+            name: "Ganeev Kaur",
+            image: GaneevKaur,
+            initials: "GK",
+            bio: `Ganeev Kaur is a fourth-year undergraduate student at the University of Virginia, where she double-majors in Government and Cognitive Science. Daughter of Punjabi immigrants, and a first generation college student, she has a passion for understanding social, political, and civil engagement. Originally from Maryland, her academic and professional interests center on democratic institutions and political philosophy. At UVA, she serves as President of the Sikh Student Association, Director within the University Programs Council, and a member of the pre-law fraternity Phi Alpha Delta. Ganeev previously interned for U.S. Senator Ben Cardin, where she worked on issues related to economic policy and small business affairs. She also studied abroad in Geneva, Switzerland, focusing on comparative democracy in Europe, the United States, and Asia. Her research interests extend internationally, including a three-month research project examining democracy and the agrarian crisis in India, which was selected for publication at the conclusion of the program. Through her academic work and leadership experiences, she is particularly interested in questions of democratic participation, political identity, and institutional accountability.`,
+             links: [],
+        },
 
 ];
 
