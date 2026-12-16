@@ -18,6 +18,15 @@ export const pieceType = {
     "special-introduction": "Special Introduction",
     "special-edition": "Essay",
 };
+// type of a piece: known ids first, then an optional `type` field on new data
+export const typeOf = (i) => pieceType[i.id] || i.type || "Article";
+export const isSpecial = (i) => specialIds.includes(i.id) || !!i.special;
+
+// remember which issue the reader was looking at (so "Back" returns to it)
+const KEY = "dfp-journal-issue";
+export const rememberIssue = (id) => { try { sessionStorage.setItem(KEY, id); } catch {} };
+export const recallIssue = () => { try { return sessionStorage.getItem(KEY); } catch { return null; } };
+
 export const filterTypes = ["Article", "Interview", "Book Review", "Podcast", "Essay"];
 
 export const plainText = (s = "") =>
@@ -29,7 +38,10 @@ export function excerpt(issue, max = 250) {
     let t = issue.subtitle;
     if (!t) {
         const ab = issue.sections.find((s) => /abstract/i.test(s.heading || ""));
-        t = (ab || issue.sections[0])?.body[0] || "";
+        const all = (ab ? [ab] : issue.sections).flatMap((s) => s.body);
+        // first real paragraph: skip epigraphs, quotes, lists, images and speaker labels
+        t = all.find((b) => b.length >= 120 && !/^(\*|>|-|!\[|\d+\. )/.test(b)) || all[0] || "";
+        t = t.replace(/^\*\*[^*]+\*\*:?\s*/, "");
     }
     t = plainText(t);
     return t.length > max ? t.slice(0, max).replace(/\s+\S*$/, "") + "…" : t;
@@ -40,10 +52,13 @@ export function readingMinutes(issue) {
     return words ? Math.max(1, Math.round(words / 230)) : 0;
 }
 
-export function citation(issue) {
+export function citation(issue, vol) {
     if (issue.empty) return "";
-    return `${issue.author}. ${issue.year}. “${issue.title}.” Transformations Journal, Democratic Futures Project, University of Virginia.`;
+    const where = vol ? `${vol.volume}, ${vol.issue}, ` : "";
+    const who = issue.role ? `${issue.role} ${issue.author}` : issue.author;
+    const year = issue.year || vol?.year;
+    return `${who ? who + ". " : ""}${year ? year + ". " : ""}“${issue.title}.” Transformations Journal, ${where}Democratic Futures Project, University of Virginia.`;
 }
 
 export const haystack = (i) =>
-    [i.title, i.author, i.tag, pieceType[i.id], excerpt(i, 400)].join(" ").toLowerCase();
+    [i.title, i.author, i.tag, typeOf(i), excerpt(i, 400)].join(" ").toLowerCase();

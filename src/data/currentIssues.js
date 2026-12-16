@@ -990,7 +990,7 @@
 export const currentIssues = [
   {
     "id": "introduction",
-    "label": "Introduction",
+    "label": "0",
     "issue": "Current Issue",
     "year": "2025",
     "author": "Katelyn Bremer",

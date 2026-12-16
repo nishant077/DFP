@@ -1,10 +1,10 @@
 import { useContext, useEffect, useRef, useState } from "react";
-import { currentIssues } from "../data/currentIssues";
 import { RouterContext } from "../context/router";
-import { BookCover, BookStack, BookmarkIcon } from "../pages/Books";
-import { useSaved } from "../hooks/useSaved";
-import { inline, splitSpeaker } from "../utils/inline";
-import { citation, contentsPath, issuePath, pieceType, readingMinutes } from "../utils/issues";
+import { BookCover, BookStack } from "./Books";
+import Blocks from "../components/Blocks";
+import { inline } from "../utils/inline";
+import { findPiece, issueLabel } from "../data/journalIssues";
+import { citation, contentsPath, issuePath, readingMinutes, rememberIssue, typeOf } from "../utils/issues";
 
 const cond = "font-[family-name:Barlow_Condensed,sans-serif]";
 const wrap = "mx-auto w-full max-w-[1120px] px-6";
@@ -16,13 +16,17 @@ const SIZES = [16, 18, 20, 22];
 
 export default function IssueDetail({ issueId }) {
     const { navigate } = useContext(RouterContext);
-    const index = currentIssues.findIndex((i) => i.id === issueId);
-    const issue = currentIssues[index];
-    const [saved, toggleSaved] = useSaved();
+    const found = findPiece(issueId);
+    const issue = found?.piece;
+    const vol = found?.vol;
+    const siblings = vol?.pieces ?? [];
+    const index = found?.index ?? -1;
     const [sizeIdx, setSizeIdx] = useState(1);
     const [copied, setCopied] = useState(false);
     const [active, setActive] = useState(0);
     const crack = useRef(null);
+
+    useEffect(() => { if (vol) rememberIssue(vol.id); }, [vol?.id]);
 
     // growing crack in the left margin
     useEffect(() => {
@@ -48,10 +52,7 @@ export default function IssueDetail({ issueId }) {
         return () => io.disconnect();
     }, [issue]);
 
-    useEffect(() => {
-        setActive(0);
-        setCopied(false);
-    }, [issueId]);
+    useEffect(() => { setActive(0); setCopied(false); }, [issueId]);
 
     const go = (e, path) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
@@ -68,7 +69,7 @@ export default function IssueDetail({ issueId }) {
         document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
     };
     const copyCitation = async () => {
-        const text = citation(issue);
+        const text = citation(issue, vol);
         try {
             await navigator.clipboard.writeText(text);
         } catch {
@@ -87,18 +88,16 @@ export default function IssueDetail({ issueId }) {
         return (
             <div className={`${wrap} py-16`}>
                 <p className="text-[18px] italic text-(--fog)">Piece not found.</p>
-                <a href={contentsPath} onClick={(e) => go(e, contentsPath)} className="text-(--orange) underline">
-                    Back to Inside This Issue
-                </a>
+                <a href={contentsPath} onClick={(e) => go(e, contentsPath)} className="text-(--orange) underline">Back to Inside This Issue</a>
             </div>
         );
     }
 
-    const prev = currentIssues[index - 1];
-    const next = currentIssues[index + 1];
-    const n = issue.id === "introduction" ? "0" : issue.label;
+    const prev = siblings[index - 1];
+    const next = siblings[index + 1];
+    const type = typeOf(issue);
+    const n = type === "Introduction" ? "0" : issue.label;
     const mins = readingMinutes(issue);
-    const isSaved = saved.includes(issue.id);
     const headings = issue.sections.map((s, i) => ({ s, i })).filter(({ s }) => s.heading && s.level !== 3);
     const bodySize = SIZES[sizeIdx];
 
@@ -112,7 +111,9 @@ export default function IssueDetail({ issueId }) {
                 <a href={contentsPath} onClick={(e) => go(e, contentsPath)} className={`${cond} text-[12px] font-bold uppercase leading-none tracking-[2px] text-white no-underline hover:text-(--orange)`}>
                     ← Inside This Issue
                 </a>
-                <span className={`${cond} text-[12px] font-bold uppercase leading-none tracking-[2px] text-white/60`}>Transformations Journal · 2025</span>
+                <span className={`${cond} text-[12px] font-bold uppercase leading-none tracking-[2px] text-white/60`}>
+                    Transformations Journal · {[issueLabel(vol), vol.year].filter(Boolean).join(" · ")}
+                </span>
             </div>
 
             <header className="bg-(--cream) pb-[88px] pt-12 [clip-path:polygon(0_0,100%_0,100%_calc(100%_-_40px),0_100%)] print:bg-white print:pb-6 print:[clip-path:none]">
@@ -122,17 +123,22 @@ export default function IssueDetail({ issueId }) {
                     </span>
                     <div>
                         <p className={`${cond} mb-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] font-bold uppercase leading-none tracking-[2px]`}>
-                            <span className="bg-(--navy) px-2 py-1 text-white">{pieceType[issue.id]}</span>
-                            {issue.tag && issue.tag !== pieceType[issue.id] && <span className="text-(--orange)">{issue.tag}</span>}
+                            <span className="bg-(--navy) px-2 py-1 text-white">{type}</span>
+                            {issue.group && <span className="text-(--navy)">{issue.group}</span>}
+                            {issue.tag && issue.tag !== type && <span className="text-(--orange)">{issue.tag}</span>}
                             {mins > 0 && <span className="text-(--fog)">{mins} min read</span>}
                         </p>
                         <h1 className={`${cond} mb-[22px] mt-0 text-[clamp(34px,5.4vw,66px)] font-black uppercase leading-[.97] text-(--navy)`}>{issue.title}</h1>
+                        {issue.titleAlt && (
+                            <p className="mb-[22px] mt-0 text-[clamp(18px,2vw,24px)] italic leading-[1.3] text-(--fog)">{issue.titleAlt}</p>
+                        )}
                         {issue.author && (
                             <p className={`${cond} m-0 text-[15px] font-bold uppercase leading-[1.4] tracking-[2.5px] text-(--navy)`}>
-                                {issue.role ? <span className="text-(--fog)">{issue.role}: </span> : "By "}
+                                {issue.role ? <span className="text-(--fog)">{issue.role} </span> : "By "}
                                 {issue.author}
                             </p>
                         )}
+                        {issue.affiliation && <p className="m-0 mt-1 text-[14px] italic text-(--fog)">{issue.affiliation}</p>}
                         {issue.subtitle && (
                             <p className="mt-9 border-l-4 border-(--orange) pl-[22px] text-[clamp(18px,2vw,22px)] italic leading-[1.6] text-(--navy)">{issue.subtitle}</p>
                         )}
@@ -147,15 +153,13 @@ export default function IssueDetail({ issueId }) {
                         {headings.length > 0 && (
                             <nav aria-label="In this piece" className="border-l border-[rgba(35,45,75,.2)] pl-4">
                                 <p className={`${cond} mb-3 mt-0 text-[12px] font-bold uppercase leading-none tracking-[2px] text-(--fog)`}>In this piece</p>
-                                <ul className="m-0 list-none space-y-2.5 p-0">
+                                <ul className="m-0 max-h-[55vh] list-none space-y-2.5 overflow-y-auto p-0">
                                     {headings.map(({ s, i }) => (
                                         <li key={i}>
                                             <a
                                                 href={`#sec-${i}`}
                                                 onClick={jump(`sec-${i}`)}
-                                                className={`block text-[14px] leading-[1.35] no-underline transition-colors hover:text-(--orange) ${
-                                                    active === i ? "font-bold text-(--orange)" : "text-(--navy)"
-                                                }`}
+                                                className={`block text-[14px] leading-[1.35] no-underline transition-colors hover:text-(--orange) ${active === i ? "font-bold text-(--orange)" : "text-(--navy)"}`}
                                             >
                                                 {s.heading}
                                             </a>
@@ -165,14 +169,13 @@ export default function IssueDetail({ issueId }) {
                             </nav>
                         )}
                         <a href={contentsPath} onClick={(e) => go(e, contentsPath)} aria-label="Back to the issue" className="mt-8 block w-28">
-                            <BookCover small />
+                            <BookCover volNo={vol.volNo} issueNo={vol.issueNo} year={vol.year} tone={vol.tone} />
                         </a>
                     </div>
                 </aside>
 
                 <div>
-                    {/* reading tools */}
-                  
+                    
 
                     {issue.sections.length === 0 ? (
                         <div className="py-14 text-center">
@@ -191,17 +194,7 @@ export default function IssueDetail({ issueId }) {
                                                 {s.heading}
                                             </h2>
                                         ))}
-                                    {s.body.map((p, k) => {
-                                        const { speaker, rest } = splitSpeaker(p);
-                                        return (
-                                            <p key={k} className="mb-[1.2em] mt-0 leading-[1.85]" style={{ fontSize: bodySize }}>
-                                                {speaker && (
-                                                    <span className={`${cond} mr-2.5 text-[14px] font-bold uppercase leading-none tracking-[1.5px] text-(--orange)`}>{speaker}</span>
-                                                )}
-                                                <span dangerouslySetInnerHTML={{ __html: inline(rest) }} />
-                                            </p>
-                                        );
-                                    })}
+                                    <Blocks body={s.body} size={bodySize} />
                                 </section>
                             ))}
                         </article>
@@ -234,10 +227,8 @@ export default function IssueDetail({ issueId }) {
                     {!issue.empty && (
                         <section className="mt-16 border-l-4 border-(--orange) bg-(--cream) p-6 md:p-8">
                             <h2 className={`${cond} m-0 mb-3 text-[20px] font-black uppercase tracking-[2px] text-(--navy)`}>How to cite</h2>
-                            <p className="m-0 text-[15px] leading-[1.75]">{citation(issue)}</p>
-                            <button type="button" onClick={copyCitation} className={`${tool} mt-4 print:hidden`}>
-                                {copied ? "Copied ✓" : "Copy citation"}
-                            </button>
+                            <p className="m-0 text-[15px] leading-[1.75]">{citation(issue, vol)}</p>
+                            <button type="button" onClick={copyCitation} className={`${tool} mt-4 print:hidden`}>{copied ? "Copied ✓" : "Copy citation"}</button>
                         </section>
                     )}
                 </div>
