@@ -61,4 +61,4 @@ export function citation(issue, vol) {
 }
 
 export const haystack = (i) =>
-    [i.title, i.author, i.tag, typeOf(i), excerpt(i, 400)].join(" ").toLowerCase();
+    [i.title, i.author, i.tag, (i.keywords || []).join(" "), typeOf(i), excerpt(i, 400)].join(" ").toLowerCase();

@@ -16,14 +16,15 @@ export default function Blocks({ body, size = 18 }) {
         if (img) {
             let j = i + 1;
             if (body[j] && CAPTION.test(body[j])) j++; // caption text is already in the alt
+            const isCaption = /^(Photo|Visual|Figure|Fig\.)/i.test(img[1]); // other alt text is for screen readers only
             let credit = "";
             if (body[j] && CREDIT.test(body[j])) credit = body[j++];
             out.push(
                 <figure key={i} className="my-9 mx-0">
                     <img src={img[2]} alt={img[1]} loading="lazy" className="block h-auto w-full border border-[rgba(35,45,75,.15)]" />
-                    {(img[1] || credit) && (
+                    {((isCaption && img[1]) || credit) && (
                         <figcaption className="mt-3 border-l-4 border-(--orange) pl-3 text-[14px] leading-[1.55] text-(--fog)">
-                            {img[1] && <span className="font-bold text-(--navy)">{img[1]}</span>}
+                            {isCaption && img[1] && <span className="font-bold text-(--navy)">{img[1]}</span>}
                             {credit && <span className="block" dangerouslySetInnerHTML={html(credit)} />}
                         </figcaption>
                     )}

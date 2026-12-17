@@ -142,6 +142,13 @@ export default function IssueDetail({ issueId }) {
                         {issue.subtitle && (
                             <p className="mt-9 border-l-4 border-(--orange) pl-[22px] text-[clamp(18px,2vw,22px)] italic leading-[1.6] text-(--navy)">{issue.subtitle}</p>
                         )}
+                        {issue.keywords?.length > 0 && (
+                            <ul className="m-0 mt-6 flex list-none flex-wrap gap-2 p-0" aria-label="Keywords">
+                                {issue.keywords.map((k) => (
+                                    <li key={k} className={`${cond} border border-[rgba(35,45,75,.3)] px-2.5 py-1.5 text-[12px] font-bold uppercase leading-none tracking-[1.5px] text-(--navy)`}>{k}</li>
+                                ))}
+                            </ul>
+                        )}
                     </div>
                 </div>
             </header>
@@ -175,7 +182,7 @@ export default function IssueDetail({ issueId }) {
                 </aside>
 
                 <div>
-                    
+                
 
                     {issue.sections.length === 0 ? (
                         <div className="py-14 text-center">
