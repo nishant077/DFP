@@ -42,6 +42,7 @@ export function excerpt(issue, max = 250) {
         // first real paragraph: skip epigraphs, quotes, lists, images and speaker labels
         t = all.find((b) => b.length >= 120 && !/^(\*|>|-|!\[|\d+\. )/.test(b)) || all[0] || "";
         t = t.replace(/^\*\*[^*]+\*\*:?\s*/, "");
+        t = t.replace(/^>\s*/, "").replace(/\n/g, " / "); // poems / verse: show lines separated by slashes
     }
     t = plainText(t);
     return t.length > max ? t.slice(0, max).replace(/\s+\S*$/, "") + "…" : t;

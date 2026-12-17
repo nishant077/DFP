@@ -124,7 +124,7 @@ export default function IssueDetail({ issueId }) {
                     <div>
                         <p className={`${cond} mb-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] font-bold uppercase leading-none tracking-[2px]`}>
                             <span className="bg-(--navy) px-2 py-1 text-white">{type}</span>
-                            {issue.group && <span className="text-(--navy)">{issue.group}</span>}
+                            {issue.group && issue.group.toLowerCase() !== `${type.toLowerCase()}s` && <span className="text-(--navy)">{issue.group}</span>}
                             {issue.tag && issue.tag !== type && <span className="text-(--orange)">{issue.tag}</span>}
                             {mins > 0 && <span className="text-(--fog)">{mins} min read</span>}
                         </p>
@@ -182,7 +182,7 @@ export default function IssueDetail({ issueId }) {
                 </aside>
 
                 <div>
-                
+                   
 
                     {issue.sections.length === 0 ? (
                         <div className="py-14 text-center">
