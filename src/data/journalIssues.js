@@ -9,20 +9,21 @@ import { vol1Issue2 } from "./vol1Issue2";
 const PUBLISHER = "Democratic Futures Project";
 
 export const journalIssues = [
-    {
-        id: "vol-1-issue-2",
-        volume: "Vol 1", issue: "Issue 2", volNo: 1, issueNo: 2, year: "",
-        published: true, guestEditor: "", publisher: PUBLISHER, tone: "orange",
-        blurb: "Essays, interviews, book reviews and policy papers on refugee and displaced communities.",
-        pieces: vol1Issue2,
-    },
-    {
+
+     {
         id: "vol-2-issue-1",
         volume: "Vol 2", issue: "Issue 1", volNo: 2, issueNo: 1, year: "2025",
         published: true, current: true, guestEditor: "Katelyn Bremer", publisher: PUBLISHER, tone: "navy",
         blurb: "The current issue — martial law, economic sovereignty, authoritarianism, digital rights, and education.",
         bioFromIntro: true, // shows "About the Guest Editor" from the Introduction's last paragraphs
         pieces: vol2Issue1,
+    },
+    {
+        id: "vol-1-issue-2",
+        volume: "Vol 1", issue: "Issue 2", volNo: 1, issueNo: 2, year: "",
+        published: true, guestEditor: "", publisher: PUBLISHER, tone: "orange",
+        blurb: "Essays, interviews, book reviews and policy papers on refugee and displaced communities.",
+        pieces: vol1Issue2,
     },
     {
         id: "vol-1-issue-1",

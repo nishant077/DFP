@@ -207,7 +207,7 @@ export default function TransformationsJournal() {
                                         }`}
                                     >
                                         <span className={`${cond} mt-1 block text-[22px] font-black uppercase leading-none ${active ? "text-white" : "text-(--navy)"}`}>
-                                            {iss.volume} · {iss.issue}
+                                            {iss.volume}, {iss.issue}
                                         </span>
                                         <span className={`mt-2 block text-[13px] leading-[1.45] ${active ? "text-white/70" : "text-(--fog)"}`}>
                                             {iss.published
